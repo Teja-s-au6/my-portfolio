@@ -53,15 +53,18 @@ const BioPanel = () => {
         <div className="grid grid-cols-2 gap-4 border-t-2 border-dotted border-[#111111] pt-8">
           <div>
             <span className="block text-[11px] uppercase mb-1 opacity-70">Experience</span>
-            <strong className="text-2xl font-normal">05+</strong>
+            <strong className="text-2xl font-normal">06</strong>
           </div>
-          <div>
+          <div className="col-span-2">
             <span className="block text-[11px] uppercase mb-1 opacity-70">Stack</span>
-            <strong className="text-2xl font-normal">MERN</strong>
+            <strong className="block text-lg font-normal leading-snug">
+              <span className="block">React · Next.js</span>
+              <span className="block">TypeScript · Python</span>
+            </strong>
           </div>
           <div className="col-span-2">
             <span className="block text-[11px] uppercase mb-1 opacity-70">Location</span>
-            <strong className="text-2xl font-normal">Remote</strong>
+            <strong className="text-2xl font-normal">Remote, India</strong>
           </div>
         </div>
       </div>
@@ -109,8 +112,8 @@ const BioPanel = () => {
 
 const NavBar = () => {
   const navItems = [
-    { label: 'Skills', id: 'skills' },
     { label: 'Experience', id: 'experience' },
+    { label: 'Skills', id: 'skills' },
     { label: 'Projects', id: 'projects' },
     { label: 'Contact', id: 'contact' }
   ];
@@ -153,22 +156,38 @@ const SkillCard = ({ title, description, delay }) => {
   );
 };
 
-const JobRow = ({ year, role, description, company, delay }) => {
+const JobRow = ({ year, role, description, highlights = [], company, location, delay }) => {
   return (
     <div
-      className="flex flex-col md:grid md:grid-cols-[80px_1fr_auto] md:items-baseline py-4 border-b border-[rgba(0,0,0,0.1)] last:border-b-0 gap-2 md:gap-0"
+      className="flex flex-col md:grid md:grid-cols-[96px_1fr_auto] md:items-baseline py-4 border-b border-[rgba(0,0,0,0.1)] last:border-b-0 gap-2 md:gap-0"
       style={{
         opacity: 0,
         transform: 'translateX(-20px)',
         animation: `slideInLeft 0.6s ease forwards ${delay}s`
       }}
     >
-      <div className="font-semibold text-sm">{year}</div>
+      <div className="font-semibold text-sm leading-snug">
+        {year.split(' – ').map((part, idx, parts) => (
+          <span key={idx} className="block">
+            {idx < parts.length - 1 ? `${part} –` : part}
+          </span>
+        ))}
+      </div>
       <div>
         <h3 className="font-['Playfair_Display'] text-xl font-semibold">{role}</h3>
-        <p className="text-[13px] opacity-70 mt-1">{description}</p>
+        {description && <p className="text-[13px] opacity-70 mt-1">{description}</p>}
+        {highlights.length > 0 && (
+          <ul className="mt-2 list-disc pl-4 space-y-1.5 text-[13px] opacity-70 leading-relaxed">
+            {highlights.map((item, idx) => (
+              <li key={idx}>{item}</li>
+            ))}
+          </ul>
+        )}
       </div>
-      <div className="text-sm font-medium text-left md:text-right">{company}</div>
+      <div className="text-sm font-medium text-left md:text-right md:pl-4">
+        {company}
+        {location && <span className="block text-xs font-normal opacity-60">{location}</span>}
+      </div>
     </div>
   );
 };
@@ -259,17 +278,67 @@ const ContactPanel = () => {
 
 const Portfolio = () => {
 
+  const summary = 'Senior Frontend Engineer with nearly 6 years in React, Next.js and TypeScript, from full UI rebuilds to e-commerce apps and CRM integrations. Built a Shopify widget that brought in 37% of monthly new customers. Owns features end to end, including the Python backend, and mentors junior developers.';
+
   const skills = [
-    { title: 'Frontend & Languages', description: 'Javascript, TypeScript, HTML, CSS, Python, Reactjs, Nextjs, Jquery, Tailwind CSS, SCSS, Bootstrap, Material-UI, Ant-design', delay: 0 },
-    { title: 'Backend & Database', description: 'Nodejs, Expressjs, Django, MongoDB, Mongoose, PostgreSQL', delay: 0.1 },
-    { title: 'Tools & Cloud', description: 'Docker, AWS, Git, Vercel, Netlify, Heroku, Twilio, Postman, Jest, GraphQL, Redux', delay: 0.2 }
+    { title: 'Languages', description: 'TypeScript, JavaScript, Python, HTML, CSS, SCSS', delay: 0 },
+    { title: 'Frontend', description: 'React, Next.js, Redux Toolkit, Tailwind CSS, Material UI, Storybook, React Hook Form', delay: 0.1 },
+    { title: 'Backend', description: 'Python, Node.js, Express, MongoDB, PostgreSQL', delay: 0.2 },
+    { title: 'Integrations', description: 'Shopify (Checkout UI Extensions, Polaris, App Bridge, Admin API), Zoho CRM, Gorgias, REST APIs, GraphQL (Apollo)', delay: 0.3 },
+    { title: 'Tools', description: 'Vite, Jest, Docker, AWS, Vercel, Git, ESLint, Claude Code', delay: 0.4 }
   ];
 
   const jobs = [
-    { year: '2024-Present', role: 'Senior Software Engineer', description: 'Led frontend redesign, improved architecture, performance optimization with Vite.', company: 'Flowcart', delay: 0 },
-    { year: '2023-24', role: 'Senior Software Engineer', description: 'Enhanced Event Discovery platform, handled high traffic, led dev team.', company: 'Yapsody India', delay: 0.1 },
-    { year: '2022-23', role: 'FrontEnd Developer', description: 'Developed product features, maintained repositories, collaborated with UX/UI.', company: 'Riyalto', delay: 0.2 },
-    { year: '2021-22', role: 'FrontEnd Developer', description: 'Built SaaS features, Peer Analysis platform for PwC, Vendor Analysis for Alvarez & Marsal.', company: 'SignalX', delay: 0.3 }
+    {
+      year: 'Aug 2024 – Nov 2026',
+      role: 'Senior Software Engineer',
+      company: 'Flowcart',
+      location: 'Remote (Nairobi, Kenya)',
+      highlights: [
+        'Led the frontend revamp of the core product in React, JavaScript and Tailwind CSS, migrating all projects from Create React App to Vite and replacing Font Awesome with Lucide React, cutting build size by 40%.',
+        'Solely built the storefront WhatsApp opt-in widget and Checkout UI Extension for the company’s Shopify app, bringing in 37% of monthly new customers and increasing monthly revenue by 30%.',
+        'Cut the widget’s bundle size by over 70% by removing unused CSS and JavaScript, after a merchant raised page-speed concerns.',
+        'Solely built the Zoho CRM and Gorgias integrations end to end, frontend and Python backend, extending the product into CRM and customer support tools.',
+        'Expanded into backend development using Claude Code, delivering both integrations and smaller product features independently while backend developers stayed on other projects.'
+      ],
+      delay: 0
+    },
+    {
+      year: 'Aug 2023 – Aug 2024',
+      role: 'Senior Software Engineer',
+      company: 'Yapsody',
+      location: 'Remote (Mumbai, India)',
+      highlights: [
+        'Built the Event Discovery platform from the ground up in Next.js, React and TypeScript, including search, filters and event pages for ticket buyers.',
+        'Kept the platform stable at 10k monthly visitors, peaking at 15k during busy ticket-sale periods, working with the SRE team.',
+        'Led 2 junior developers, planning their daily work and reviewing all pull requests.'
+      ],
+      delay: 0.1
+    },
+    {
+      year: 'Jul 2022 – Jul 2023',
+      role: 'Frontend Developer',
+      company: 'Riyalto',
+      location: 'Remote (Gurugram, India)',
+      highlights: [
+        'Rebuilt the frontend of a B2B jewelry sourcing and manufacturing platform in React, TypeScript and Apollo GraphQL on an open-source base, including complex forms for custom jewelry specifications.',
+        'Managed 1 junior developer and 2 interns; interviewed candidates and helped hire 3 team members.'
+      ],
+      delay: 0.2
+    },
+    {
+      year: 'Jan 2021 – Jul 2022',
+      role: 'Frontend Developer',
+      company: 'SignalX',
+      location: 'Remote (Hyderabad, India)',
+      highlights: [
+        'Sole frontend developer on the company’s SaaS product, owning feature development and bug fixes in React and Material UI. Started as Junior Frontend Developer (Jan 2021) and was promoted in Jan 2022.',
+        'Built a peer-group benchmarking dashboard for PwC with interactive charts comparing companies across financial metrics.',
+        'Built a vendor analysis tool for Alvarez & Marsal with geospatial maps and financial comparison views.',
+        'Mentored 1 junior developer and 1 intern; named Employee of the Month (Aug 2021).'
+      ],
+      delay: 0.3
+    }
   ];
 
   const projects = [
@@ -288,8 +357,6 @@ const Portfolio = () => {
     <>
       <style>
         {`
-          @import url('https://fonts.googleapis.com/css2?family=Abril+Fatface&family=Inter:wght@400;500;600&family=Playfair+Display:wght@600;700&display=swap');
-          
           @keyframes fadeInUp {
             to {
               opacity: 1;
@@ -312,19 +379,25 @@ const Portfolio = () => {
           <main className="flex flex-col gap-6 md:h-full h-auto md:overflow-y-auto overflow-visible pr-0 md:pr-2 pb-8 no-scrollbar scroll-smooth">
             <NavBar />
 
-            <SectionHeader id="skills">Skills & Expertise</SectionHeader>
+            <SectionHeader id="about">Summary</SectionHeader>
 
-            <div className="bg-[#E8E6E1] rounded-[24px] p-6 md:p-8 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 md:gap-8">
-              {skills.map((skill, idx) => (
-                <SkillCard key={idx} {...skill} />
-              ))}
+            <div className="bg-[#E8E6E1] rounded-[24px] p-6 md:p-8">
+              <p className="text-sm leading-relaxed opacity-80">{summary}</p>
             </div>
 
-            <SectionHeader id="experience" style={{ marginTop: '60px' }}>Career History</SectionHeader>
+            <SectionHeader id="experience" style={{ marginTop: '36px' }}>Career History</SectionHeader>
 
             <div className="bg-[#E8E6E1] rounded-[24px] p-6 md:p-8">
               {jobs.map((job, idx) => (
                 <JobRow key={idx} {...job} />
+              ))}
+            </div>
+
+            <SectionHeader id="skills" style={{ marginTop: '60px' }}>Skills & Expertise</SectionHeader>
+
+            <div className="bg-[#E8E6E1] rounded-[24px] p-6 md:p-8 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 md:gap-8">
+              {skills.map((skill, idx) => (
+                <SkillCard key={idx} {...skill} />
               ))}
             </div>
 
@@ -334,6 +407,18 @@ const Portfolio = () => {
               {projects.map((project, idx) => (
                 <ProjectCard key={idx} {...project} />
               ))}
+            </div>
+
+            <SectionHeader id="education" style={{ marginTop: '60px' }}>Education</SectionHeader>
+
+            <div className="bg-[#E8E6E1] rounded-[24px] p-6 md:p-8">
+              <JobRow
+                year="2019"
+                role="Bachelor of Engineering (Civil Engineering)"
+                company="Dr. Ambedkar Institute of Technology"
+                location="Bengaluru"
+                delay={0}
+              />
             </div>
 
             <ContactPanel />

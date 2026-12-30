@@ -81,7 +81,7 @@ const customStyles = {
     top: 0,
     height: '100%',
     backgroundColor: '#FF4D00',
-    animation: 'loadProgress 3.5s cubic-bezier(0.65, 0, 0.35, 1) forwards',
+    animation: 'loadProgress 0.6s cubic-bezier(0.65, 0, 0.35, 1) forwards',
   },
   statusRow: {
     display: 'flex',
@@ -124,11 +124,6 @@ const Loader = ({ onComplete }) => {
   const [percent, setPercent] = useState(0);
 
   useEffect(() => {
-    const link1 = document.createElement('link');
-    link1.href = 'https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Playfair+Display:wght@600;700&display=swap';
-    link1.rel = 'stylesheet';
-    document.head.appendChild(link1);
-
     const style = document.createElement('style');
     style.textContent = `
       @keyframes pulse {
@@ -154,27 +149,25 @@ const Loader = ({ onComplete }) => {
 
     let count = 0;
     const interval = setInterval(() => {
-      count += Math.floor(Math.random() * 5) + 1;
+      count += Math.floor(Math.random() * 5) + 2;
       if (count >= 100) {
         count = 100;
         clearInterval(interval);
       }
       setPercent(count);
-    }, 120);
+    }, 30);
 
     return () => {
       clearInterval(interval);
-      document.head.removeChild(link1);
       document.head.removeChild(style);
     };
   }, []);
 
   useEffect(() => {
     if (percent === 100 && onComplete) {
-      // Add a small delay to let the animation finish visually
       const timeout = setTimeout(() => {
         onComplete();
-      }, 500);
+      }, 150);
       return () => clearTimeout(timeout);
     }
   }, [percent, onComplete]);
