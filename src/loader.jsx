@@ -1,12 +1,13 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 
 const customStyles = {
   body: {
     backgroundColor: '#111111',
     color: '#E8E6E1',
     fontFamily: "'Inter', sans-serif",
-    height: '100vh',
-    width: '100vw',
+    position: 'fixed',
+    inset: 0,
+    zIndex: 9999,
     display: 'flex',
     alignItems: 'center',
     justifyContent: 'center',
@@ -81,7 +82,7 @@ const customStyles = {
     top: 0,
     height: '100%',
     backgroundColor: '#FF4D00',
-    animation: 'loadProgress 0.6s cubic-bezier(0.65, 0, 0.35, 1) forwards',
+    animation: 'loadProgress 0.5s cubic-bezier(0.65, 0, 0.35, 1) forwards',
   },
   statusRow: {
     display: 'flex',
@@ -120,8 +121,17 @@ const customStyles = {
   },
 };
 
+const PROGRESS_MS = 500;
+const FADE_MS = 200;
+
 const Loader = ({ onComplete }) => {
   const [percent, setPercent] = useState(0);
+  const [fading, setFading] = useState(false);
+  const onCompleteRef = useRef(onComplete);
+
+  useEffect(() => {
+    onCompleteRef.current = onComplete;
+  });
 
   useEffect(() => {
     const style = document.createElement('style');
@@ -147,33 +157,33 @@ const Loader = ({ onComplete }) => {
     `;
     document.head.appendChild(style);
 
-    let count = 0;
+    // Timeline: progress 0-100% over 500ms, then 200ms fade-out = 700ms total.
+    const start = Date.now();
     const interval = setInterval(() => {
-      count += Math.floor(Math.random() * 5) + 2;
-      if (count >= 100) {
-        count = 100;
-        clearInterval(interval);
-      }
-      setPercent(count);
-    }, 30);
+      const progress = Math.min(100, Math.round(((Date.now() - start) / PROGRESS_MS) * 100));
+      setPercent(progress);
+      if (progress >= 100) clearInterval(interval);
+    }, 25);
+    const fadeTimeout = setTimeout(() => setFading(true), PROGRESS_MS);
+    const doneTimeout = setTimeout(() => onCompleteRef.current?.(), PROGRESS_MS + FADE_MS);
 
     return () => {
       clearInterval(interval);
+      clearTimeout(fadeTimeout);
+      clearTimeout(doneTimeout);
       document.head.removeChild(style);
     };
   }, []);
 
-  useEffect(() => {
-    if (percent === 100 && onComplete) {
-      const timeout = setTimeout(() => {
-        onComplete();
-      }, 150);
-      return () => clearTimeout(timeout);
-    }
-  }, [percent, onComplete]);
-
   return (
-    <div style={customStyles.body}>
+    <div
+      style={{
+        ...customStyles.body,
+        opacity: fading ? 0 : 1,
+        transition: `opacity ${FADE_MS}ms ease`,
+        pointerEvents: fading ? 'none' : 'auto',
+      }}
+    >
       <div style={customStyles.dataStream}>
         SYSTEM_INIT: SUCCESS<br />
         ASSETS_LOAD: PENDING<br />
